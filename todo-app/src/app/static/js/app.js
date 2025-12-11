@@ -320,3 +320,29 @@ document.body.addEventListener('htmx:configRequest', (evt) => {
     evt.detail.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
     evt.detail.headers['Pragma'] = 'no-cache';
 });
+
+// Update document title based on incomplete todo count
+function updateDocumentTitle() {
+    const incompleteCountEl = document.getElementById('incomplete-count');
+    if (incompleteCountEl) {
+        const count = parseInt(incompleteCountEl.dataset.count) || 0;
+        const listName = incompleteCountEl.dataset.listName || 'My Tasks';
+        
+        if (count > 0) {
+            document.title = `(${count}) ${listName} - Todo App`;
+        } else {
+            document.title = `${listName} - Todo App`;
+        }
+    }
+}
+
+// Initialize title on page load
+document.addEventListener('DOMContentLoaded', updateDocumentTitle);
+
+// Update title after HTMX swaps (when incomplete-count is updated)
+document.body.addEventListener('htmx:afterSwap', (evt) => {
+    // Check if the incomplete-count element was updated
+    if (evt.detail.target.id === 'incomplete-count') {
+        updateDocumentTitle();
+    }
+});

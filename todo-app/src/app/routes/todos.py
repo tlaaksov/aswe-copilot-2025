@@ -128,7 +128,7 @@ async def create_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item_with_oob.html",
-        context={"todo": todo, "list": list_obj, "count": count},
+        context={"todo": todo, "list": list_obj, "count": count, "list_name": list_obj.name},
     )
 
 
@@ -279,11 +279,11 @@ async def toggle_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item_with_oob.html",
-        context={"todo": todo, "list": list_obj, "count": count},
+        context={"todo": todo, "list": list_obj, "count": count, "list_name": list_obj.name},
     )
 
 
-@router.delete("/{todo_id}")
+@router.delete("/{todo_id}", response_class=HTMLResponse)
 async def delete_todo(
     request: Request,
     todo_id: str,
@@ -300,10 +300,21 @@ async def delete_todo(
     if not list_obj:
         return Response(status_code=403)
 
+    # Store list_id and list_name before deleting
+    list_id = todo.list_id
+    list_name = list_obj.name
+
     db.delete(todo)
     db.commit()
 
-    return Response(status_code=200)
+    # Get updated count for OOB swap
+    count = _get_list_todo_count(db, list_id)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="partials/todo_deleted_oob.html",
+        context={"list_id": list_id, "count": count, "list_name": list_name},
+    )
 
 
 @router.post("/{todo_id}/reorder")

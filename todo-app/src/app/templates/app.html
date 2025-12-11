@@ -3,6 +3,9 @@
 {% block title %}{{ active_list.name if active_list else 'My Tasks' }} - Todo App{% endblock %}
 
 {% block body %}
+<!-- Hidden element to track incomplete todo count for dynamic title updates -->
+<span id="incomplete-count" style="display: none;" data-count="{{ incomplete_count if incomplete_count is defined else 0 }}" data-list-name="{{ active_list.name if active_list else 'My Tasks' }}"></span>
+
 <div class="app-layout">
     <!-- Header -->
     <header class="app-header">

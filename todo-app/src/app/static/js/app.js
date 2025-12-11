@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', updateDocumentTitle);
 // Update title after HTMX swaps (when incomplete-count is updated)
 document.body.addEventListener('htmx:afterSwap', (evt) => {
     // Check if the incomplete-count element was updated
-    if (evt.detail.target.id === 'incomplete-count' || document.getElementById('incomplete-count')) {
+    if (evt.detail.target.id === 'incomplete-count') {
         updateDocumentTitle();
     }
 });
